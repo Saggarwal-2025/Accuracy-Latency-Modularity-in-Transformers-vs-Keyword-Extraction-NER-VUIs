@@ -9,7 +9,7 @@ from pathlib import Path
 
 from sklearn.metrics import precision_recall_fscore_support, accuracy_score
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "data" / "splits"
 FILLER_VOCAB = ["um", "uh", "eh"]
 GENERIC_STOPWORDS = ["please", "can", "you", "okay", "now", "just"]
@@ -71,7 +71,10 @@ def _load_vocab_from_dataset(paths: list[str]) -> dict:
 def _compile_vocab(vocab: dict) -> dict:
     return {
         class_name: [
-            (entry, re.compile(r"(?<!\w)" + re.escape(entry.lower()) + r"(?!\w)"))
+            (
+                entry,
+                re.compile(r"(?<!\w)" + re.escape(entry.lower()) + r"(?!\w)"),
+            )  # matches as a whole word, not a part of a word (for example "cat" on its own, not in "location")
             for entry in sorted(entries, key=len, reverse=True)
         ]
         for class_name, entries in vocab.items()
@@ -163,6 +166,14 @@ def run_gazetteer_on_example(sentence: str, compiled_vocab: dict) -> tuple[dict,
 def compute_metrics(y_true: list[str], y_pred: list[str]) -> dict:
     labels = sorted(set(y_true) | set(y_pred))
     accuracy = accuracy_score(y_true, y_pred)
+
+    # getting rid of "none" out of the evaluated classes - if not, "None" will be treated as a valid, concrete class label, causing metrics to become artificially inflated as model gets rewarded for correctly predicting the absence of an entity instead of correcting classifying it
+    evaluation_labels = [label for label in labels if label != "None"]
+
+    # if everything was expected to and is "None" (for example, correction_connector in simple sentences)
+    if not evaluation_labels:
+        return {"accuracy": accuracy, "precision": 1.0, "recall": 1.0, "f1": 1.0}
+
     precision, recall, f1, _ = precision_recall_fscore_support(
         y_true, y_pred, labels=labels, average="weighted", zero_division=0
     )
@@ -177,6 +188,7 @@ def evaluate(examples: list[Example], predictions: list[dict]) -> dict:
         "filler_present": {},
         "filler_absent": {},
     }
+
     buckets = {
         "overall": lambda ex: True,
         "simple": lambda ex: ex.complexity == "simple",
@@ -184,21 +196,32 @@ def evaluate(examples: list[Example], predictions: list[dict]) -> dict:
         "filler_present": lambda ex: ex.has_filler,
         "filler_absent": lambda ex: not ex.has_filler,
     }
+
     for entity in ENTITY_CLASSES:
         per_bucket_true = {name: [] for name in buckets}
         per_bucket_pred = {name: [] for name in buckets}
+
         for ex, pred in zip(examples, predictions):
-            gt = str(ex.actual_labels.get(entity))
-            pd_ = str(pred.get(entity))
+
+            ground_truth = str(
+                ex.actual_labels.get(entity)
+                if ex.actual_labels.get(entity) is not None
+                else "None"
+            )
+
+            pred_ = str(pred.get(entity) if pred.get(entity) is not None else "None")
+
             for name, keep in buckets.items():
                 if keep(ex):
-                    per_bucket_true[name].append(gt)
-                    per_bucket_pred[name].append(pd_)
+                    per_bucket_true[name].append(ground_truth)
+                    per_bucket_pred[name].append(pred_)
+
         for name in buckets:
             if per_bucket_true[name]:
                 results[name][entity] = compute_metrics(
                     per_bucket_true[name], per_bucket_pred[name]
                 )
+
     return results
 
 
@@ -214,9 +237,12 @@ def main():
     compiled_vocab = _compile_vocab(vocab)
 
     print("Loading datasets...")
+
+    # loading the datasets and building the examples to display
     simple_examples = load_dataset(simple_paths, "simple")
     complex_examples = load_dataset(complex_paths, "complex")
     examples = simple_examples + complex_examples
+
     print(
         f"Loaded {len(simple_examples)} simple / {len(complex_examples)} complex "
         f"({len(examples)} total)"

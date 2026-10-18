@@ -12,7 +12,7 @@ from pathlib import Path
 from rake_nltk import Rake
 from sklearn.metrics import precision_recall_fscore_support, accuracy_score
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "data" / "splits"
 FILLER_VOCAB = ["um", "uh", "eh"]
 GENERIC_STOPWORDS = ["please", "can", "you", "okay", "now", "just"]
@@ -210,6 +210,13 @@ def compute_metrics(y_true: list[str], y_pred: list[str]) -> dict:
     labels = sorted(set(y_true) | set(y_pred))
     accuracy = accuracy_score(y_true, y_pred)
 
+    # getting rid of "none" out of the evaluated classes - if not, "None" will be treated as a valid, concrete class label, causing metrics to become artificially inflated as model gets rewarded for correctly predicting the absence of an entity instead of correcting classifying it
+    evaluation_labels = [label for label in labels if label != "None"]
+
+    # if everything was expected to and is "None" (for example, correction_connector in simple sentences)
+    if not evaluation_labels:
+        return {"accuracy": accuracy, "precision": 1.0, "recall": 1.0, "f1": 1.0}
+
     precision, recall, f1, _ = precision_recall_fscore_support(
         y_true, y_pred, labels=labels, average="weighted", zero_division=0
     )
@@ -241,12 +248,18 @@ def evaluate(examples: list[Example], predictions: list[dict]) -> dict:
         per_bucket_pred = {name: [] for name in buckets}
 
         for ex, pred in zip(examples, predictions):
-            gt = str(ex.actual_labels.get(entity))
-            pd_ = str(pred.get(entity))
+
+            ground_truth = str(
+                ex.actual_labels.get(entity)
+                if ex.actual_labels.get(entity) is not None
+                else "None"
+            )
+            pred_ = str(pred.get(entity) if pred.get(entity) is not None else "None")
+
             for name, keep in buckets.items():
                 if keep(ex):
-                    per_bucket_true[name].append(gt)
-                    per_bucket_pred[name].append(pd_)
+                    per_bucket_true[name].append(ground_truth)
+                    per_bucket_pred[name].append(pred_)
 
         for name in buckets:
             if per_bucket_true[name]:
@@ -277,7 +290,7 @@ def benchmark_latency(
     return {
         "mean_ms": statistics.mean(all_latencies),
         "median_ms": statistics.median(all_latencies),
-        "stdev_ms": statistics.stdev(all_latencies) if len(all_latencies) > 1 else 0.0,
+        "stdev_ms": statistics.stdev(all_latencies),
         "n_samples": len(all_latencies),
     }
 
@@ -295,6 +308,7 @@ def main():
 
     print("Loading datasets...")
 
+    # loading the datasets and building the examples to display
     simple_examples = load_dataset(simple_paths, "simple")
     complex_examples = load_dataset(complex_paths, "complex")
     examples = simple_examples + complex_examples

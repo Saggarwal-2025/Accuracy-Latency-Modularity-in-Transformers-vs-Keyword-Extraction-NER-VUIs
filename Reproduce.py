@@ -57,10 +57,10 @@ def print_summary():
 
 def main():
     for label, script, dataset in [
-        ("closed RAKE", "rake/EvaluateRAKEClosed.py"),
-        ("open RAKE", "rake/EvaluateRAKEOpen.py"),
-        ("closed gazetteer", "gazetteer/EvaluateGazetteerClosed.py"),
-        ("open gazetteer", "gazetteer/EvaluateGazetteerOpen.py"),
+        ("closed RAKE", "rake/EvaluateRAKEClosed.py", "closed"),
+        ("open RAKE", "rake/EvaluateRAKEOpen.py", "open"),
+        ("closed gazetteer", "gazetteer/EvaluateGazetteerClosed.py", "closed"),
+        ("open gazetteer", "gazetteer/EvaluateGazetteerOpen.py", "open"),
         ("closed GAMEBERT", "EvaluateGAMEBERT.py", "closed"),
         ("open GAMEBERT", "EvaluateGAMEBERT.py", "open"),
     ]:

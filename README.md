@@ -17,13 +17,13 @@ all four baseline evaluations with:
 python Reproduce.py
 ```
 
-The individual entry points are in `src/`:
+The individual entry points are in `src/rake/` and `src/gazetteer/`:
 
 ```bash
-python src/EvaluateRAKEClosed.py
-python src/EvaluateRAKEOpen.py
-python src/EvaluateGazetteerClosed.py
-python src/EvaluateGazetteerOpen.py
+python src/rake/EvaluateRAKEClosed.py
+python src/rake/EvaluateRAKEOpen.py
+python src/gazetteer/EvaluateGazetteerClosed.py
+python src/gazetteer/EvaluateGazetteerOpen.py
 ```
 
 Closed-vocabulary data is loaded from `data/splits/closed`. Open-vocabulary

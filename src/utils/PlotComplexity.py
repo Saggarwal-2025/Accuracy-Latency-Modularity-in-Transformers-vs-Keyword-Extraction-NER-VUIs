@@ -136,7 +136,7 @@ axes[0].set_ylabel("Accuracy")
 handles, labels = axes[0].get_legend_handles_labels()
 fig.legend(handles, labels)
 
-fig.supxlabel("Figure 3: Accuracy for Simple and Complex Commands in Closed Vocabulary")
+fig.supxlabel("Accuracy for Simple and Complex Commands in Closed Vocabulary")
 
 plt.tight_layout(rect=[0, 0.005, 1, 1])
 plt.savefig("3_complexity.png")

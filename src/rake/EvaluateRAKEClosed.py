@@ -1,7 +1,10 @@
 import sys
 
-from paper.GAMEBERT_data.src.rake.EvaluateRAKE import main
+from EvaluateRAKE import main
 
 if __name__ == "__main__":
-    sys.argv[1:1] = ["--dataset", "closed"]
+    sys.argv[1:1] = [
+        "--dataset",
+        "closed",
+    ]  # passing the closed dataset into the argparser in the main method
     main()

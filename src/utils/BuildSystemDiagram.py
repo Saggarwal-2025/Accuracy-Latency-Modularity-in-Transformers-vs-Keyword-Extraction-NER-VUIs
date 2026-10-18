@@ -1,4 +1,4 @@
-# script to generate system diagram for methodology section of paper courtesy of Anthropic Claude
+# script to generate system diagram for methodology section of paper - full courtesy of Anthropic Claude
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
@@ -211,7 +211,7 @@ metrics_box = draw_box(
 draw_arrow((5.2, 2.6), (5.2, 2.05))
 
 ax.set_title(
-    "Figure 2: GAMEBERT vs. RAKE vs. Gazetteer Evaluation Pipeline",
+    "GAMEBERT vs. RAKE vs. Gazetteer Evaluation Pipeline",
     fontsize=12,
     pad=20,
 )
