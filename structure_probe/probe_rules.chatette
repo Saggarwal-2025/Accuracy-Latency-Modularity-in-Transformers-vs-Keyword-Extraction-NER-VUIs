@@ -1,0 +1,435 @@
+// =====================================================================================
+//  GAMEBERT sentence-structure probe  (rules section)
+// =====================================================================================
+//  Purpose: measure how GAMEBERT (Saggarwal/GAMEBERT, trained on data/output.json)
+//  behaves on sentence STRUCTURES it never saw, while every entity word stays
+//  in-distribution.  The VOCABULARY section appended below this file by
+//  build_probe_template.py is the exact union of the nine training templates
+//  (data/action_finder_1..9.chattete): @[action], @[target#noun],
+//  @[correction_connector], ~[character], ~[player], ~[filler], ~[can you],
+//  ~[preposition], ~[direction].  Only the aliases defined in THIS file are new,
+//  and they contain no training entity word unless a comment says so on purpose.
+//
+//  One Chatette intent = one probe.  The intent name is carried into the Rasa JSON
+//  ("intent" field) and run_structure_probe.py buckets every metric by it.
+//
+//  The nine training structures (P = preamble, R = request phrase, A = action,
+//  T = target, C = correction connector, f = filler, p = preposition):
+//      P R A              P R A p T          P R A C f A         P R? A C A
+//      P R A C f A p T    P R A p T C f p T  P R A C f A p T C p T
+//      A f                P-only chatter (no entity)
+//  Every probe below leaves that grammar in at least one way.
+// =====================================================================================
+
+// ---------- P00  CONTROL: the training grammar, same vocabulary --------------------
+%[P00_control_in_distribution]('training':3000)
+    ~[preamble] ~[can you] @[action]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action]
+    ~[preamble] ~[can you?] @[action] @[correction_connector] @[action]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[filler?] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[preposition?] @[target#noun]
+    @[action] ~[filler?]
+
+// ======================= FAMILY A: carrier phrase removed / moved ===================
+
+// A + T with no preamble and no request phrase at all ("jump over the pipe")
+%[P01_bare_action_target]('training':1000)
+    @[action] ~[preposition?] @[target#noun]
+
+// name or greeting directly followed by the command, no request phrase ("Mario jump the pipe")
+%[P02_prefix_without_request]('training':1000)
+    ~[character] @[action] ~[preposition?] @[target#noun]
+    ~[player] @[action] ~[preposition?] @[target#noun]
+    ~[character] ~[player] @[action] ~[preposition?] @[target#noun]
+
+// the character name AFTER the command (vocative suffix: "jump over the pipe Mario")
+%[P03_vocative_suffix]('training':1000)
+    ~[can you] @[action] ~[preposition?] @[target#noun] ~[character]
+    @[action] ~[preposition?] @[target#noun] ~[character]
+    ~[can you] @[action] ~[character]
+
+// politeness / urgency words AFTER the command ("jump over the pipe please")
+%[P04_politeness_suffix]('training':1000)
+    ~[preamble] @[action] ~[preposition?] @[target#noun] ~[polite tail]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun] ~[polite tail]
+    ~[preamble] @[action] ~[polite tail]
+
+// request phrase, THEN the name, THEN the action ("can you Mario jump")
+%[P05_name_between_request_and_action]('training':1000)
+    ~[can you] ~[character] @[action] ~[preposition?] @[target#noun]
+    ~[player] ~[can you] ~[character] @[action]
+
+// ======================= FAMILY B: coordination without a correction ================
+
+// two actions joined by a conjunction; training only ever shows A <correction> A
+%[P06_two_actions_conjoined]('training':1200)
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action]
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[conj action] @[action] ~[preposition?] @[target#noun]
+
+// two targets joined by a conjunction; training only ever shows T <correction> T
+%[P07_two_targets_conjoined]('training':1200)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[conj target] ~[preposition?] @[target#noun]
+
+// three actions in sequence
+%[P08_three_actions_sequence]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action] ~[conj action] @[action]
+
+// ======================= FAMILY C: correction in unseen positions ===================
+
+// correction connector BEFORE any entity ("wait no can you jump the pipe")
+%[P09_correction_before_command]('training':1000)
+    ~[preamble] @[correction_connector] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] @[correction_connector] ~[can you?] @[action]
+
+// correction connector at the very END with nothing after it (abandoned repair)
+%[P10_dangling_final_correction]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] @[correction_connector]
+    ~[preamble] ~[can you?] @[action] @[correction_connector]
+
+// A T C A T : the repair restates BOTH the action and the target (unseen combination)
+%[P11_correction_repeats_action_and_target]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun]
+
+// A C p T : after the correction comes a target, not another action ("jump no wait on the turtle")
+%[P12_correction_from_action_to_target]('training':1000)
+    ~[preamble] ~[can you?] @[action] @[correction_connector] ~[filler?] ~[preposition] @[target#noun]
+
+// A C A C A : two successive action repairs
+%[P13_double_action_correction]('training':1000)
+    ~[preamble] ~[can you?] @[action] @[correction_connector] ~[filler?] @[action] @[correction_connector] ~[filler?] @[action]
+
+// a correction connector on its own ("scratch that")
+%[P14_correction_only]('training':600)
+    ~[preamble] @[correction_connector]
+    @[correction_connector] ~[filler?]
+    ~[character] @[correction_connector]
+
+// ======================= FAMILY D: negation and exclusion (absent from training) ====
+
+// negated command; gold keeps the action span, negation words are O
+// (~[negation] deliberately contains "not" and "never": they occur inside the training
+//  corrections "not that", "not that one", "never mind")
+%[P15_negated_command]('training':1000)
+    ~[preamble] ~[negation] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[negation] @[action]
+
+// "A the T but not the T": a second target introduced by an exclusion, not a correction
+// (~[exclusion] deliberately contains "not", which also occurs inside the training
+//  corrections "not that" / "not that one")
+%[P16_exclusion_but_not]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[exclusion] ~[preposition?] @[target#noun]
+
+// ======================= FAMILY E: modified noun phrases ============================
+
+// adjective between determiner and target ("hit the big goblin"); adjective is gold O
+// (~[det] = the/that/this are the training ~[preposition] words, i.e. in-distribution O)
+%[P17_adjective_before_target]('training':1200)
+    ~[preamble] ~[can you?] @[action] ~[det] ~[adj] @[target#noun]
+    @[action] ~[det] ~[adj] @[target#noun]
+
+// quantifier before target ("collect all the coins"); quantifier is gold O
+// (~[quant] deliberately contains "one of the": "one" occurs inside "wrong one" / "not that one")
+%[P18_quantifier_before_target]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[quant] @[target#noun]
+
+// ======================= FAMILY F: unseen lead-in phrases ===========================
+
+// declarative / first-person lead-ins ("i think you should jump", "let's jump")
+// ("i" was only ever seen in "i mean", "i meant", "i need you to", "i'd like you to")
+%[P19_first_person_leadin]('training':1200)
+    ~[preamble] ~[leadin] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[leadin] @[action]
+
+// interrogative lead-ins never used in training ("is it possible to jump")
+// ("why not" deliberately reuses "not", see P15)
+%[P20_question_leadin]('training':1000)
+    ~[preamble] ~[question leadin] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[question leadin] @[action]
+
+// ======================= FAMILY G: disfluency in unseen positions ===================
+
+// hesitation BETWEEN action and target, or a run of three fillers before the action
+%[P21_filler_between_entities]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[hesitation] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition] ~[hesitation] @[target#noun]
+    ~[preamble] ~[can you] ~[hesitation] ~[hesitation] ~[hesitation] @[action]
+
+// false starts: repeated request phrase or repeated determiner ("can you can you jump", "the the pipe")
+%[P22_false_start_repetition]('training':1000)
+    ~[preamble] ~[restart request] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[restart det] @[target#noun]
+
+// hesitation BEFORE the correction connector ("jump um no wait duck");
+// training only ever put the filler AFTER the connector.  "uh" + "no wait" is
+// unavoidable here because "uh no" is itself a training correction connector.
+%[P23_filler_before_correction]('training':1000)
+    ~[preamble] ~[can you?] @[action] ~[hesitation] @[correction_connector] @[action]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[hesitation] @[correction_connector] ~[preposition?] @[target#noun]
+
+// ======================= FAMILY H: Whisper-style surface form =======================
+
+// commas, full stops, question and exclamation marks as Whisper writes them
+// (the tokenizer is uncased, so capitalisation cannot matter and is not varied)
+%[P24_whisper_punctuation]('training':1200)
+    ~[character], ~[can you] @[action] ~[preposition?] @[target#noun].
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun].
+    ~[can you] @[action] ~[preposition?] @[target#noun]?
+    @[action] ~[preposition?] @[target#noun]!
+    @[action].
+    ~[preamble] ~[can you] @[action] @[correction_connector], @[action] ~[preposition?] @[target#noun].
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun], @[correction_connector], ~[preposition?] @[target#noun].
+    ~[player], ~[character], ~[can you] @[action].
+
+// ======================= FAMILY I: no action, or target first =======================
+
+// a target with no action at all ("the turtle")
+%[P25_target_only]('training':1000)
+    ~[preposition?] @[target#noun]
+    ~[preamble] ~[preposition?] @[target#noun]
+    ~[character] ~[preposition] @[target#noun]
+
+// target BEFORE the action (topicalised: "the door, open it" / "on the switch press")
+%[P26_target_before_action]('training':1000)
+    ~[preamble] ~[preposition] @[target#noun] ~[can you?] @[action]
+    ~[preamble] ~[preposition] @[target#noun] @[action] it
+
+// ======================= FAMILY J: character name in the target slot ================
+
+// a character name used as the TARGET ("attack Bowser"); names were only ever O prefixes
+// (semantically ambiguous by design: reported separately from the structural families)
+%[P27_character_name_as_target]('training':800)
+    ~[preamble] ~[can you?] @[action] @[target#character]
+    ~[preamble] ~[can you?] @[action] ~[preposition] @[target#character]
+
+// ======================= FAMILY K: command embedded in longer speech ================
+
+// subordinate clause before or after the command ("when you get there jump over the pipe")
+%[P28_narrative_clause]('training':1200)
+    ~[narr pre] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[narr post]
+    ~[narr pre] @[action]
+
+// game chatter / exclamations around the command ("oh no jump", "jump nice one")
+// (~[chatter] deliberately contains "oh no" and "no way": "no" occurs inside the
+//  training corrections "uh no", "er no", "no wait")
+%[P29_game_chatter]('training':1200)
+    ~[chatter] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[chatter]
+    ~[chatter] @[action]
+    ~[chatter] ~[chatter] ~[can you?] @[action]
+
+// =====================================================================================
+//  Probe-only aliases (all gold O).  Checked by build_probe_template.py against the
+//  training entity vocabulary; intentional overlaps are listed in the comments above.
+// =====================================================================================
+
+~[preamble]
+    [~[character?] ~[player?] | ~[player?] ~[character?]] ~[filler?]
+
+~[hesitation]
+    uh
+    um
+    eh
+    uh um
+    um uh
+
+~[polite tail]
+    please
+    pls
+    now
+    for me
+    thanks
+    thank you
+    if you can
+    okay
+    alright
+    quickly
+    when you can
+
+~[conj action]
+    and
+    then
+    and then
+    next
+    followed by
+    after this
+    and also
+
+~[conj target]
+    and
+    and also
+    plus
+    as well as
+    or
+    and then
+
+~[negation]
+    don't
+    do not
+    never
+    please don't
+    you must not
+    make sure you don't
+    whatever you do don't
+    you should not
+
+~[exclusion]
+    but not
+    not
+    except
+    except for
+    instead of
+    rather than
+    but leave
+    and not
+
+~[det]
+    the
+    that
+    this
+
+~[adj]
+    big
+    small
+    red
+    blue
+    green
+    yellow
+    tall
+    tiny
+    huge
+    angry
+    little
+    nearest
+    closest
+    next
+    last
+    second
+    other
+    scary
+    purple
+    white
+    old
+
+~[quant]
+    all the
+    all of the
+    every
+    each
+    both
+    three
+    four
+    several
+    a couple of
+    some
+    one of the
+    any
+    a few
+
+~[leadin]
+    i think you should
+    i want you to
+    i think
+    i say
+    i say we
+    let's
+    let us
+    we should
+    we need to
+    maybe
+    maybe you should
+    you could
+    it's time to
+    time to
+    now
+    quickly
+    hurry and
+    go and
+    i guess
+    i guess you should
+    i would
+
+~[question leadin]
+    is it possible to
+    are you able to
+    what about
+    how about we
+    how about you
+    do you want to
+    why not
+    why don't you
+    what if you
+    would it be possible to
+    any chance you can
+    is there a way to
+
+~[restart request]
+    can you can you
+    could you could you
+    can you uh can you
+    could you um could you
+    can you could you
+    would you can you
+    can can you
+    could could you
+
+~[restart det]
+    the the
+    the uh the
+    the um the
+    that that
+    this uh this
+    on the on the
+    over the over the
+    the that
+
+~[narr pre]
+    when you get there
+    if you see it
+    as soon as you can
+    once you are there
+    before it gets you
+    after you land
+    when it comes near
+    if it moves
+    while it is still there
+    the moment you can
+    as soon as it appears
+
+~[narr post]
+    before it gets you
+    when you get the chance
+    if you can
+    while you still can
+    as quickly as you can
+    as soon as possible
+    before it is too late
+    when it comes closer
+    if it is still there
+    once you are near enough
+
+~[chatter]
+    oh no
+    oh man
+    that was lucky
+    nice shot
+    good job
+    this is hard
+    we are almost there
+    no way
+    are you kidding me
+    oh gosh
+    careful
+    be careful
+    wow
+    yes
+    yeah
+    nice
+    perfect
+    there it is
+    over there
+    here it comes
+    whoa
