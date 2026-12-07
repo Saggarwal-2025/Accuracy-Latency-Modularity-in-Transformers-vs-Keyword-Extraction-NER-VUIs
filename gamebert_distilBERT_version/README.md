@@ -1,4 +1,4 @@
-# GAMEBERT
+# GAMEBERT  - DistilBERT Version
 
 GAMEBERT reads a spoken game command and marks which words are an **action**, a **target**, or a **correction**:
 
@@ -7,9 +7,7 @@ jump on the big brown mushroom no wait the little red koopa
 ACTION: jump   TARGET: big brown mushroom   CORRECTION: no wait   TARGET: little red koopa
 ```
 
-It is meant to work for any game: it labels words by where they sit in the sentence, not by a fixed word list.
-Matching the found phrases to a specific game's actions and objects is left to the next stage of the pipeline
-(for example a TF-IDF lookup against the game's config).
+This is the DistilBERT version. It supports far more accurate tagging of dynamic sentence structures, but comes at the cost of increased latency (around 18ms on CPU). As such, this model may be more suitable on CUDA devices (3ms) or when latency does not need to be fully instantaneous. Most of the latency is already the result of Whisper, and 18ms still is acceptable for majority of pipelines. 
 
 ## Quick start
 
