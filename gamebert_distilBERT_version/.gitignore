@@ -1,0 +1,6 @@
+# model weights are 254 MB (GitHub limit is 100 MB per file): publish them on the Hugging Face Hub or with Git LFS
+model/model.safetensors
+data/arrow/
+runs/
+__pycache__/
+*.pyc

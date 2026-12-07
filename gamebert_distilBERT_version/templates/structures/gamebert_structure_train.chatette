@@ -1,0 +1,1517 @@
+%[P00_control_in_distribution]('training':500)
+    ~[preamble] ~[can you] @[action]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action]
+    ~[preamble] ~[can you?] @[action] @[correction_connector] @[action]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[filler?] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you] @[action] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[preposition?] @[target#noun]
+    @[action] ~[filler?]
+
+
+// A + T with no preamble and no request phrase at all ("jump over the pipe")
+%[P01_bare_action_target]('training':2000)
+    @[action] ~[preposition?] @[target#noun]
+
+// name or greeting directly followed by the command, no request phrase ("Mario jump the pipe")
+%[P02_prefix_without_request]('training':2000)
+    ~[character] @[action] ~[preposition?] @[target#noun]
+    ~[player] @[action] ~[preposition?] @[target#noun]
+    ~[character] ~[player] @[action] ~[preposition?] @[target#noun]
+
+// the character name AFTER the command (vocative suffix: "jump over the pipe Mario")
+%[P03_vocative_suffix]('training':2000)
+    ~[can you] @[action] ~[preposition?] @[target#noun] ~[character]
+    @[action] ~[preposition?] @[target#noun] ~[character]
+    ~[can you] @[action] ~[character]
+
+// politeness / urgency words AFTER the command ("jump over the pipe please")
+%[P04_politeness_suffix]('training':2000)
+    ~[preamble] @[action] ~[preposition?] @[target#noun] ~[polite tail]
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun] ~[polite tail]
+    ~[preamble] @[action] ~[polite tail]
+
+// request phrase, THEN the name, THEN the action ("can you Mario jump")
+%[P05_name_between_request_and_action]('training':2000)
+    ~[can you] ~[character] @[action] ~[preposition?] @[target#noun]
+    ~[player] ~[can you] ~[character] @[action]
+
+
+// two actions joined by a conjunction; training only ever shows A <correction> A
+%[P06_two_actions_conjoined]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action]
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[conj action] @[action] ~[preposition?] @[target#noun]
+
+// two targets joined by a conjunction; training only ever shows T <correction> T
+%[P07_two_targets_conjoined]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[conj target] ~[preposition?] @[target#noun]
+
+// three actions in sequence
+%[P08_three_actions_sequence]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[conj action] @[action] ~[conj action] @[action]
+
+
+
+// correction connector BEFORE any entity ("wait no can you jump the pipe")
+%[P09_correction_before_command]('training':2000)
+    ~[preamble] @[correction_connector] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] @[correction_connector] ~[can you?] @[action]
+
+// correction connector at the very END with nothing after it (abandoned repair)
+%[P10_dangling_final_correction]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] @[correction_connector]
+    ~[preamble] ~[can you?] @[action] @[correction_connector]
+
+// A T C A T : the repair restates BOTH the action and the target (unseen combination)
+%[P11_correction_repeats_action_and_target]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] @[correction_connector] ~[filler?] @[action] ~[preposition?] @[target#noun]
+
+// A C p T : after the correction comes a target, not another action ("jump no wait on the turtle")
+%[P12_correction_from_action_to_target]('training':2000)
+    ~[preamble] ~[can you?] @[action] @[correction_connector] ~[filler?] ~[preposition] @[target#noun]
+
+// A C A C A : two successive action repairs
+%[P13_double_action_correction]('training':2000)
+    ~[preamble] ~[can you?] @[action] @[correction_connector] ~[filler?] @[action] @[correction_connector] ~[filler?] @[action]
+
+// a correction connector on its own ("scratch that")
+%[P14_correction_only]('training':2000)
+    ~[preamble] @[correction_connector]
+    @[correction_connector] ~[filler?]
+    ~[character] @[correction_connector]
+
+
+
+// negated command; gold keeps the action span, negation words are O
+// (~[negation] deliberately contains "not" and "never": they occur inside the training
+//  corrections "not that", "not that one", "never mind")
+%[P15_negated_command]('training':2000)
+    ~[preamble] ~[negation] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[negation] @[action]
+
+// "A the T but not the T": a second target introduced by an exclusion, not a correction
+// (~[exclusion] deliberately contains "not", which also occurs inside the training
+//  corrections "not that" / "not that one")
+%[P16_exclusion_but_not]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[exclusion] ~[preposition?] @[target#noun]
+
+
+// adjective between determiner and target ("hit the big goblin"); the adjective is PART OF the target
+// (~[det] = the/that/this are the training ~[preposition] words, i.e. in-distribution O)
+%[P17_adjective_before_target]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[det] @[target#adj_noun]
+    @[action] ~[det] @[target#adj_noun]
+
+// quantifier before target ("collect all the coins"); quantifier is gold O
+// (~[quant] deliberately contains "one of the": "one" occurs inside "wrong one" / "not that one")
+%[P18_quantifier_before_target]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[quant] @[target#noun]
+
+
+// declarative / first-person lead-ins ("i think you should jump", "let's jump")
+// ("i" was only ever seen in "i mean", "i meant", "i need you to", "i'd like you to")
+%[P19_first_person_leadin]('training':2000)
+    ~[preamble] ~[leadin] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[leadin] @[action]
+
+// interrogative lead-ins never used in training ("is it possible to jump")
+// ("why not" deliberately reuses "not", see P15)
+%[P20_question_leadin]('training':2000)
+    ~[preamble] ~[question leadin] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[question leadin] @[action]
+
+
+// hesitation BETWEEN action and target, or a run of three fillers before the action
+%[P21_filler_between_entities]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[hesitation] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition] ~[hesitation] @[target#noun]
+    ~[preamble] ~[can you] ~[hesitation] ~[hesitation] ~[hesitation] @[action]
+
+// false starts: repeated request phrase or repeated determiner ("can you can you jump", "the the pipe")
+%[P22_false_start_repetition]('training':2000)
+    ~[preamble] ~[restart request] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[restart det] @[target#noun]
+
+// hesitation BEFORE the correction connector ("jump um no wait duck");
+// training only ever put the filler AFTER the connector.  "uh" + "no wait" is
+// unavoidable here because "uh no" is itself a training correction connector.
+%[P23_filler_before_correction]('training':2000)
+    ~[preamble] ~[can you?] @[action] ~[hesitation] @[correction_connector] @[action]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[hesitation] @[correction_connector] ~[preposition?] @[target#noun]
+
+
+// commas, full stops, question and exclamation marks as Whisper writes them
+// (the tokenizer is uncased, so capitalisation cannot matter and is not varied)
+%[P24_whisper_punctuation]('training':2000)
+    ~[character], ~[can you] @[action] ~[preposition?] @[target#noun].
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun].
+    ~[can you] @[action] ~[preposition?] @[target#noun]?
+    @[action] ~[preposition?] @[target#noun]!
+    @[action].
+    ~[preamble] ~[can you] @[action] @[correction_connector], @[action] ~[preposition?] @[target#noun].
+    ~[preamble] ~[can you] @[action] ~[preposition?] @[target#noun], @[correction_connector], ~[preposition?] @[target#noun].
+    ~[player], ~[character], ~[can you] @[action].
+
+
+// a target with no action at all ("the turtle")
+%[P25_target_only]('training':2000)
+    ~[preposition?] @[target#noun]
+    ~[preamble] ~[preposition?] @[target#noun]
+    ~[character] ~[preposition] @[target#noun]
+
+// target BEFORE the action (topicalised: "the door, open it" / "on the switch press")
+%[P26_target_before_action]('training':2000)
+    ~[preamble] ~[preposition] @[target#noun] ~[can you?] @[action]
+    ~[preamble] ~[preposition] @[target#noun] @[action] it
+
+
+// a character name used as the TARGET ("attack Bowser"); names were only ever O prefixes
+// (semantically ambiguous by design: reported separately from the structural families)
+%[P27_character_name_as_target]('training':2000)
+    ~[preamble] ~[can you?] @[action] @[target#character]
+    ~[preamble] ~[can you?] @[action] ~[preposition] @[target#character]
+
+
+// subordinate clause before or after the command ("when you get there jump over the pipe")
+%[P28_narrative_clause]('training':2000)
+    ~[narr pre] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[narr post]
+    ~[narr pre] @[action]
+
+// game chatter / exclamations around the command ("oh no jump", "jump nice one")
+// (~[chatter] deliberately contains "oh no" and "no way": "no" occurs inside the
+//  training corrections "uh no", "er no", "no wait")
+%[P29_game_chatter]('training':2000)
+    ~[chatter] ~[can you?] @[action] ~[preposition?] @[target#noun]
+    ~[preamble] ~[can you?] @[action] ~[preposition?] @[target#noun] ~[chatter]
+    ~[chatter] @[action]
+    ~[chatter] ~[chatter] ~[can you?] @[action]
+
+
+
+~[preamble]
+    [~[character?] ~[player?] | ~[player?] ~[character?]] ~[filler?]
+
+~[hesitation]
+    uh
+    um
+    eh
+    uh um
+    um uh
+
+~[polite tail]
+    please
+    pls
+    now
+    for me
+    thanks
+    thank you
+    if you can
+    okay
+    alright
+    quickly
+    when you can
+
+~[conj action]
+    and
+    then
+    and then
+    next
+    followed by
+    after this
+    and also
+
+~[conj target]
+    and
+    and also
+    plus
+    as well as
+    or
+    and then
+
+~[negation]
+    don't
+    do not
+    never
+    please don't
+    you must not
+    make sure you don't
+    whatever you do don't
+    you should not
+
+~[exclusion]
+    but not
+    not
+    except
+    except for
+    instead of
+    rather than
+    but leave
+    and not
+
+~[det]
+    the
+    that
+    this
+
+~[adj]
+    big
+    small
+    red
+    blue
+    green
+    yellow
+    tall
+    tiny
+    huge
+    angry
+    little
+    nearest
+    closest
+    next
+    last
+    second
+    other
+    scary
+    purple
+    white
+    old
+
+~[quant]
+    all the
+    all of the
+    every
+    each
+    both
+    three
+    four
+    several
+    a couple of
+    some
+    one of the
+    any
+    a few
+
+~[leadin]
+    i think you should
+    i want you to
+    i think
+    i say
+    i say we
+    let's
+    let us
+    we should
+    we need to
+    maybe
+    maybe you should
+    you could
+    it's time to
+    time to
+    now
+    quickly
+    hurry and
+    go and
+    i guess
+    i guess you should
+    i would
+
+~[question leadin]
+    is it possible to
+    are you able to
+    what about
+    how about we
+    how about you
+    do you want to
+    why not
+    why don't you
+    what if you
+    would it be possible to
+    any chance you can
+    is there a way to
+
+~[restart request]
+    can you can you
+    could you could you
+    can you uh can you
+    could you um could you
+    can you could you
+    would you can you
+    can can you
+    could could you
+
+~[restart det]
+    the the
+    the uh the
+    the um the
+    that that
+    this uh this
+    on the on the
+    over the over the
+    the that
+
+~[narr pre]
+    when you get there
+    if you see it
+    as soon as you can
+    once you are there
+    before it gets you
+    after you land
+    when it comes near
+    if it moves
+    while it is still there
+    the moment you can
+    as soon as it appears
+
+~[narr post]
+    before it gets you
+    when you get the chance
+    if you can
+    while you still can
+    as quickly as you can
+    as soon as possible
+    before it is too late
+    when it comes closer
+    if it is still there
+    once you are near enough
+
+~[chatter]
+    oh no
+    oh man
+    that was lucky
+    nice shot
+    good job
+    this is hard
+    we are almost there
+    no way
+    are you kidding me
+    oh gosh
+    careful
+    be careful
+    wow
+    yes
+    yeah
+    nice
+    perfect
+    there it is
+    over there
+    here it comes
+    whoa
+
+// =====================================================================================
+//  VOCABULARY — generated by build_probe_template.py: union of the nine training
+//  templates (action_finder_1.chattete, action_finder_2.chattete, action_finder_3.chattete, action_finder_4.chattete, action_finder_5.chattete, action_finder_6.chattete, action_finder_7.chattete, action_finder_8.chattete, action_finder_9.chattete).
+//  Do not edit here; edit the training templates or probe_rules.chatette.
+// =====================================================================================
+
+~[player]
+    yo
+    hey
+    hi
+    hello
+    sup
+    what's up
+    ay
+    oi
+    yo yo
+    hiya
+    howdy
+    yo bro
+    hey man
+    listen
+    look
+    so
+    alright
+    ok so
+    anyway
+    psst
+    ahem
+    excuse me
+    ready
+    here we go
+    okay
+
+~[filler]
+    uh
+    um
+    eh
+    ay
+    oi
+    yo yo
+    listen
+    look
+    so
+    alright
+    ok so
+    anyway
+    psst
+    ahem
+    excuse me
+    okay
+    so like
+
+~[character]
+    Zelda
+    Kratos
+    Link
+    Mario
+    Luigi
+    Peach
+    Bowser
+    Sonic
+    Tails
+    Knuckles
+    Cloud
+    Sephiroth
+    Aerith
+    Tifa
+    Lara
+    Aiden
+    Ellie
+    Joel
+    Nathan
+    Nate
+    Master Chief
+    Samus
+    Geralt
+    Ciri
+    Yennefer
+    Aloy
+    Kassandra
+    Alexios
+    Ezio
+    Altair
+    Connor
+    Arthur
+    Marston
+    John
+    Trevor
+    Michael
+    Niko
+    CJ
+    Chief
+    Gordon
+    Freeman
+    Doom Guy
+    Isaac
+    Leon
+    Chris
+    Jill
+    Claire
+    Ada
+    Nero
+    Dante
+    Vergil
+    Bayonetta
+    Ryu
+    Ken
+    Chun-Li
+    Scorpion
+    Sub-Zero
+    Raiden
+    Kitana
+    Jax
+    Steve
+    Alex
+    Herobrine
+    Notch
+    Kirby
+    Pikachu
+    Ash
+    Red
+    Blue
+    Finn
+    Jake
+    Rick
+    Morty
+    Shadow
+    Silver
+    Amy
+    Cortana
+    Marcus
+    Dom
+    Nathan Drake
+    Bob
+    Alice
+    Jack
+    Jane
+    Max
+    Sam
+    Jax_2020
+    xX_Slayer_Xx
+    ShadowWolf99
+    DarkKnight
+    NoobMaster
+    ProGamer
+    Blaze
+    Ash_the_Brave
+    Kai
+    Rex
+    Nova
+    Echo
+    Raven
+    Storm
+    Phoenix
+    Ghost
+    Viper
+    Falcon
+    Titan
+    Frost
+    Blitz
+    Onyx
+    Sable
+    Vex
+    Zane
+    Kade
+    Talon
+    Jett
+
+~[can you]
+    can you ~[filler?]
+    could you ~[filler?]
+    would you ~[filler?]
+    will you ~[filler?]
+    can u ~[filler?]
+    could u ~[filler?]
+    would u ~[filler?]
+    will u ~[filler?]
+    please ~[filler?]
+    pls ~[filler?]
+    plz ~[filler?]
+    do you mind ~[filler?]
+    would you mind ~[filler?]
+    mind if you ~[filler?]
+    can you please ~[filler?]
+    could you please ~[filler?]
+    would you please ~[filler?]
+    can you go ahead and ~[filler?]
+    go ahead and ~[filler?]
+    try to ~[filler?]
+    make sure to ~[filler?]
+    i need you to ~[filler?]
+    i'd like you to ~[filler?]
+    you should ~[filler?]
+    you gotta ~[filler?]
+    you need to ~[filler?]
+    could you just ~[filler?]
+    just ~[filler?]
+    help me ~[filler?]
+    do me a favor and ~[filler?]
+
+~[preposition]
+    on
+    over the
+    the
+    that
+    this
+
+~[direction]
+    left
+    right
+    up
+    down
+    forward
+    back
+
+@[action]
+    step ~[direction]
+    move ~[direction]
+    run ~[direction]
+    jump
+    jump ~[direction]
+    duck
+    throw
+    dash
+    dash ~[direction]
+    use
+    roll
+    roll ~[direction]
+    attack
+    freeze
+    press
+    shoot
+    charge
+    climb
+    climb ~[direction]
+    fire
+    defend
+    break
+    smash
+    stab
+    leap
+    grab
+    interact
+    take
+    retrieve
+    stop
+    fly
+    spin
+    spam
+    mash
+    collect
+    turn
+    cast
+    hit
+    punch
+    kick
+    combo
+    dodge
+    dig
+    swap
+    strike
+    bounce
+    open
+    unlock
+    select
+    sprint
+    sprint ~[direction]
+    walk
+    walk ~[direction]
+    crouch
+    crawl
+    sneak
+    tiptoe
+    slide
+    strafe
+    backpedal
+    sidestep
+    hop
+    vault
+    mantle
+    double jump
+    air dash
+    teleport
+    blink
+    tumble
+    backflip
+    front flip
+    somersault
+    slow down
+    speed up
+    wall climb
+    ledge grab
+    hang
+    drop down
+    fall back
+    ascend
+    descend
+    hover
+    glide
+    swim
+    dive
+    surface
+    tread water
+    drift
+    boost
+    brake
+    reverse
+    u-turn
+    melee
+    parry
+    block
+    guard
+    counter
+    riposte
+    feint
+    lunge
+    thrust
+    slash
+    swing
+    uppercut
+    jab
+    cross
+    hook
+    headbutt
+    tackle
+    shove
+    push
+    pull
+    aim
+    snipe
+    reload
+    holster
+    unholster
+    switch weapon
+    draw weapon
+    sheathe weapon
+    charge attack
+    heavy attack
+    light attack
+    special attack
+    finishing move
+    execute
+    backstab
+    sneak attack
+    critical hit
+    chain attack
+    launch
+    juggle
+    knock down
+    knock back
+    stun
+    disarm
+    headshot
+    quickscope
+    no-scope
+    spray
+    burst fire
+    single fire
+    cover fire
+    suppress
+    flank
+    ambush
+    retreat
+    hold position
+    advance
+    charge in
+    rush
+    camp
+    snipe from range
+    cast spell
+    summon
+    conjure
+    channel
+    enchant
+    curse
+    hex
+    heal
+    revive
+    resurrect
+    buff
+    debuff
+    shield
+    barrier
+    blink strike
+    phase
+    invisibility
+    stealth
+    cloak
+    decloak
+    transform
+    shapeshift
+    morph
+    power up
+    level up
+    activate ability
+    use skill
+    use ultimate
+    pop ultimate
+    ability one
+    ability two
+    ultimate ability
+    passive ability
+    trigger trap
+    disarm trap
+    set trap
+    plant bomb
+    defuse bomb
+    detonate
+    ignite
+    freeze enemy
+    shock
+    electrocute
+    poison
+    drain
+    leech
+    absorb
+    reflect
+    deflect
+    pick up
+    drop
+    equip
+    unequip
+    swap weapon
+    inventory
+    open inventory
+    craft
+    forge
+    upgrade
+    repair
+    salvage
+    loot
+    search
+    examine
+    inspect
+    read
+    use item
+    consume
+    eat
+    drink
+    apply
+    throw item
+    place
+    plant
+    build
+    construct
+    demolish
+    destroy
+    unlock door
+    lock door
+    open chest
+    open door
+    close door
+    push button
+    pull lever
+    flip switch
+    activate
+    deactivate
+    power on
+    power off
+    turn on
+    turn off
+    pick lock
+    hack
+    hotwire
+    disable
+    enable
+    mount
+    dismount
+    ride
+    tame
+    feed
+    pet
+    hide
+    crouch walk
+    peek
+    listen
+    eavesdrop
+    distract
+    lure
+    whistle
+    throw rock
+    knockout
+    choke out
+    silent takedown
+    hide body
+    blend in
+    disguise
+    rappel
+    zipline
+    grapple
+    grapple hook
+    swing across
+    balance
+    cross bridge
+    jump gap
+    wall run
+    slide under
+    duck under
+    crawl through
+    squeeze through
+    pause
+    resume
+    save game
+    load game
+    quick save
+    quick load
+    respawn
+    restart
+    retry
+    continue
+    exit
+    quit
+    back out
+    confirm
+    cancel
+    select option
+    navigate menu
+    toggle map
+    open map
+    close map
+    check
+    skip cutscene
+    fast travel
+    ping
+    mark target
+    call out
+    request backup
+    trade
+    gift
+    spectate
+    taunt
+    emote
+    dance
+    wave
+    salute
+    surrender
+    forfeit
+    ready up
+    vote kick
+    mute
+    report
+
+@[target#noun]
+    ~[noun]
+
+@[target#adj_noun]
+    ~[adj] ~[noun]
+
+~[noun]
+    coin
+    power up
+    enemy
+    first guy
+    monster
+    boss
+    turtle
+    spider
+    door
+    wall
+    block
+    gap
+    hole
+    flag
+    pipe
+    barrel
+    box
+    tree
+    water
+    fish
+    goblin
+    slime
+    ledge
+    bat
+    zombie
+    dragon
+    robot
+    ball
+    item
+    dog
+    cat
+    monkey
+    princess
+    bandit
+    obstacle
+    spikes
+    platform
+    pillar
+    chest
+    bad guy
+    mini-boss
+    final boss
+    villain
+    creature
+    beast
+    mob
+    minion
+    grunt
+    guard
+    soldier
+    knight
+    archer
+    mage
+    wizard
+    sorcerer
+    witch
+    ninja
+    samurai
+    pirate
+    thief
+    rogue
+    thug
+    gangster
+    criminal
+    sniper
+    gunner
+    brute
+    ogre
+    troll
+    giant
+    golem
+    elemental
+    demon
+    devil
+    imp
+    ghost
+    ghoul
+    wraith
+    specter
+    phantom
+    skeleton
+    mummy
+    vampire
+    werewolf
+    lycan
+    orc
+    kobold
+    gremlin
+    gnome
+    dwarf
+    elf
+    fairy
+    pixie
+    angel
+    dragonling
+    hydra
+    chimera
+    griffin
+    phoenix
+    kraken
+    serpent
+    snake
+    cobra
+    viper
+    tarantula
+    scorpion
+    ooze
+    blob
+    jelly
+    android
+    cyborg
+    drone
+    mech
+    turret
+    sentry
+    AI
+    boss monster
+    alien
+    mutant
+    clone
+    doppelganger
+    shadow
+    nightmare
+    wraithlord
+    cultist
+    priest
+    shaman
+    shark
+    whale
+    dolphin
+    crab
+    lobster
+    jellyfish
+    frog
+    toad
+    lizard
+    gecko
+    chameleon
+    wolf
+    tiger
+    lion
+    panther
+    gorilla
+    ape
+    bear
+    boar
+    rat
+    mouse
+    rabbit
+    bird
+    eagle
+    hawk
+    owl
+    crow
+    raven
+    chicken
+    pig
+    cow
+    horse
+    deer
+    elk
+    moose
+    fox
+    raccoon
+    squirrel
+    bee
+    wasp
+    hornet
+    fly
+    mosquito
+    butterfly
+    ant
+    beetle
+    worm
+    snail
+    slug
+    octopus
+    squid
+    penguin
+    seal
+    walrus
+    camel
+    elephant
+    rhino
+    hippo
+    crocodile
+    alligator
+    dinosaur
+    raptor
+    prince
+    king
+    queen
+    hero
+    ally
+    teammate
+    companion
+    merchant
+    vendor
+    shopkeeper
+    blacksmith
+    healer
+    villager
+    townsperson
+    civilian
+    hostage
+    prisoner
+    captive
+    farmer
+    fisherman
+    guide
+    elder
+    chief
+    leader
+    commander
+    general
+    scientist
+    engineer
+    medic
+    mechanic
+    driver
+    pilot
+    gem
+    jewel
+    diamond
+    ruby
+    emerald
+    sapphire
+    gold
+    treasure
+    loot
+    power-up
+    powerup
+    artifact
+    relic
+    key
+    keycard
+    potion
+    elixir
+    scroll
+    book
+    tome
+    map
+    compass
+    torch
+    lantern
+    candle
+    crystal
+    orb
+    shard
+    rune
+    medallion
+    amulet
+    ring
+    crown
+    staff
+    wand
+    sword
+    dagger
+    axe
+    hammer
+    spear
+    bow
+    arrow
+    shield
+    armor
+    helmet
+    gauntlet
+    boots
+    cloak
+    cape
+    banner
+    trophy
+    star
+    heart
+    health pack
+    ammo
+    ammo box
+    grenade
+    mine
+    explosive
+    fuel
+    battery
+    energy cell
+    core
+    chip
+    disk
+    cassette
+    letter
+    note
+    journal
+    ticket
+    coin pouch
+    sack
+    bag
+    gate
+    pit
+    chasm
+    cliff
+    column
+    crate
+    container
+    bush
+    plant
+    flower
+    rock
+    boulder
+    stone
+    lake
+    river
+    pond
+    ocean
+    sea
+    waterfall
+    lava
+    fire
+    ice
+    snow
+    mud
+    sand
+    trap
+    hazard
+    mine field
+    bridge
+    ladder
+    rope
+    vine
+    chain
+    lever
+    switch
+    button
+    dial
+    gear
+    valve
+    fan
+    conveyor belt
+    elevator
+    staircase
+    stairs
+    ramp
+    slope
+    tunnel
+    cave
+    cavern
+    mine shaft
+    shaft
+    vault
+    safe
+    locker
+    cabinet
+    drawer
+    shelf
+    table
+    chair
+    bed
+    window
+    roof
+    floor
+    ceiling
+    statue
+    monument
+    altar
+    shrine
+    portal
+    teleporter
+    checkpoint
+    save point
+    spawn point
+    campfire
+    tent
+    house
+    hut
+    cabin
+    castle
+    tower
+    fortress
+    dungeon
+    temple
+    ruins
+    village
+    town
+    city
+    car
+    truck
+    tank
+    jeep
+    motorcycle
+    bike
+    boat
+    ship
+    submarine
+    plane
+    jet
+    helicopter
+    spaceship
+    rocket
+    UFO
+    cart
+    wagon
+    sled
+    hoverboard
+    mech suit
+    exosuit
+    bomb
+    missile
+    laser
+    beam
+    bullet
+    shell
+    dart
+    shuriken
+    boomerang
+    fireball
+    iceball
+    lightning bolt
+    explosion
+    blast
+    shockwave
+    cloud
+    smoke
+    gas
+    poison cloud
+    forcefield
+    barrier
+    guy on the left
+
+@[correction_connector]
+    wait no
+    no wait
+    I mean
+    i meant
+    scratch that
+    actually
+    sorry
+    my bad
+    oops
+    not that
+    nope
+    undo that
+    cancel that
+    never mind
+    nevermind
+    ignore that
+    one sec
+    hold on
+    uh no
+    er no
+    hang on
+    that's wrong
+    wrong one
+    not that one
+    switch that
+    fix that
+
+@[target#character]
+    Zelda
+    Kratos
+    Link
+    Mario
+    Luigi
+    Peach
+    Bowser
+    Sonic
+    Tails
+    Knuckles
+    Cloud
+    Sephiroth
+    Aerith
+    Tifa
+    Lara
+    Aiden
+    Ellie
+    Joel
+    Nathan
+    Nate
+    Master Chief
+    Samus
+    Geralt
+    Ciri
+    Yennefer
+    Aloy
+    Kassandra
+    Alexios
+    Ezio
+    Altair
+    Connor
+    Arthur
+    Marston
+    John
+    Trevor
+    Michael
+    Niko
+    CJ
+    Chief
+    Gordon
+    Freeman
+    Doom Guy
+    Isaac
+    Leon
+    Chris
+    Jill
+    Claire
+    Ada
+    Nero
+    Dante
+    Vergil
+    Bayonetta
+    Ryu
+    Ken
+    Chun-Li
+    Scorpion
+    Sub-Zero
+    Raiden
+    Kitana
+    Jax
+    Steve
+    Alex
+    Herobrine
+    Notch
+    Kirby
+    Pikachu
+    Ash
+    Red
+    Blue
+    Finn
+    Jake
+    Rick
+    Morty
+    Shadow
+    Silver
+    Amy
+    Cortana
+    Marcus
+    Dom
+    Nathan Drake
+    Bob
+    Alice
+    Jack
+    Jane
+    Max
+    Sam
+    Jax_2020
+    xX_Slayer_Xx
+    ShadowWolf99
+    DarkKnight
+    NoobMaster
+    ProGamer
+    Blaze
+    Ash_the_Brave
+    Kai
+    Rex
+    Nova
+    Echo
+    Raven
+    Storm
+    Phoenix
+    Ghost
+    Viper
+    Falcon
+    Titan
+    Frost
+    Blitz
+    Onyx
+    Sable
+    Vex
+    Zane
+    Kade
+    Talon
+    Jett

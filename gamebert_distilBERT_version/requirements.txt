@@ -1,0 +1,7 @@
+# versions the released model was trained and tested with
+torch>=2.13
+transformers==5.14.1
+datasets==5.0.0
+accelerate==1.14.0
+seqeval==1.2.2
+numpy
